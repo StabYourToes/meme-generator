@@ -1,0 +1,24 @@
+name: Docker build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prenos kode
+        uses: actions/checkout@v4
+
+      - name: Gradnja Docker slike
+        run: docker build -t meme-generator .
+
+      - name: Test zagona kontejnerja
+        run: |
+          docker run -d -p 5000:5000 --name test meme-generator
+          sleep 5
+          curl --fail http://localhost:5000/
+          docker stop test

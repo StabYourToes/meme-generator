@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meme Generator</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f2f2f2;
+            margin: 0;
+            padding: 20px;
+            color: #222;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+        h1 { margin-top: 0; }
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .badge.docker { background: #1d63ed; color: white; }
+        .badge.local { background: #d9534f; color: white; }
+        label { display: block; margin-top: 12px; font-weight: bold; }
+        input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            margin-top: 18px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background: #1d63ed;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover { background: #154bb5; }
+        .error { color: #d9534f; margin-top: 15px; }
+        .result { margin-top: 25px; text-align: center; }
+        .result img { max-width: 100%; border: 1px solid #ccc; }
+        footer { margin-top: 20px; font-size: 12px; color: #777; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Meme Generator</h1>
+
+    {% if in_docker %}
+        <div class="badge docker">&#128051; Tece v Docker kontejnerju (ID: {{ container_id }})</div>
+    {% else %}
+        <div class="badge local">Ne tece v Dockerju (lokalni zagon)</div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        <label for="image">Slika</label>
+        <input type="file" id="image" name="image" accept="image/*" required>
+
+        <label for="top_text">Zgornji tekst</label>
+        <input type="text" id="top_text" name="top_text" value="{{ top_text }}" placeholder="npr. Ko ti Docker prvic dela">
+
+        <label for="bottom_text">Spodnji tekst</label>
+        <input type="text" id="bottom_text" name="bottom_text" value="{{ bottom_text }}" placeholder="npr. Ampak samo na mojem racunalniku">
+
+        <button type="submit">Generiraj meme</button>
+    </form>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if meme %}
+        <div class="result">
+            <h2>Tvoj meme</h2>
+            <img src="data:image/png;base64,{{ meme }}" alt="Generiran meme">
+            <p><a href="data:image/png;base64,{{ meme }}" download="meme.png">Prenesi meme</a></p>
+        </div>
+    {% endif %}
+
+    <footer>Python + Flask + Pillow</footer>
+</div>
+</body>
+</html>
